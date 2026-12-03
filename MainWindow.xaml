@@ -1,0 +1,445 @@
+﻿<Window x:Class="VoiceChanger.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:VoiceChanger"
+        Title="Voice Changer — feminine voice lab"
+        Height="1000" Width="1280" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="#FF0E0E16"
+        FontFamily="Segoe UI"
+        ResizeMode="CanResize"
+        UseLayoutRounding="True">
+    <Window.Resources>
+
+        <!-- ============ Colors / brushes ============ -->
+        <SolidColorBrush x:Key="CardBrush" Color="#FF181822"/>
+        <SolidColorBrush x:Key="CardBorder" Color="#FF28283A"/>
+        <SolidColorBrush x:Key="TextPrimary" Color="#FFEDECF2"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#FF9B9BB1"/>
+        <SolidColorBrush x:Key="TrackBrush" Color="#FF2E2E40"/>
+        <SolidColorBrush x:Key="RedBrush" Color="#FFFF5D6C"/>
+        <SolidColorBrush x:Key="AccentSolid" Color="#FF7C6CFF"/>
+        <LinearGradientBrush x:Key="AccentBrush" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#FF7C6CFF" Offset="0"/>
+            <GradientStop Color="#FF4F8FFF" Offset="1"/>
+        </LinearGradientBrush>
+
+        <!-- ============ Card ============ -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CardBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="16,12"/>
+        </Style>
+
+        <!-- ============ Text ============ -->
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+        </Style>
+
+        <!-- ============ Button ============ -->
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Background" Value="#FF2A2A3C"/>
+            <Setter Property="BorderBrush" Value="#FF36364A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="9"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.86"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.65"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.32"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ Slider ============ -->
+        <Style x:Key="ModernSlider" TargetType="Slider">
+            <Setter Property="MinHeight" Value="24"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Height="24">
+                            <Border Height="6" CornerRadius="3" Background="{StaticResource TrackBrush}"
+                                    VerticalAlignment="Center"/>
+                            <Track x:Name="PART_Track" VerticalAlignment="Center">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Focusable="False"
+                                                  BorderThickness="0" Padding="0">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="{StaticResource AccentBrush}"
+                                                        CornerRadius="3" Height="6"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.IncreaseLarge}" Focusable="False"
+                                                  BorderThickness="0" Padding="0">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="Transparent" Height="6"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="18" Height="18" Focusable="False" Cursor="Hand">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Grid>
+                                                    <Ellipse Fill="#FF242432"
+                                                             Stroke="{StaticResource AccentSolid}" StrokeThickness="2"/>
+                                                    <Ellipse Fill="{StaticResource AccentBrush}" Width="8" Height="8"/>
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ Toggle switch (CheckBox) ============ -->
+        <Style x:Key="Switch" TargetType="CheckBox">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Width="46" Height="24">
+                            <Border x:Name="Track" CornerRadius="12" BorderThickness="1"
+                                    Background="#FF3A3A4E" BorderBrush="#FF47475A"/>
+                            <Ellipse x:Name="Knob" Width="20" Height="20" VerticalAlignment="Center"
+                                     HorizontalAlignment="Left" Margin="2,0,0,0" Fill="#FFD8D8E8"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Track" Property="BorderBrush" Value="Transparent"/>
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Knob" Property="Margin" Value="0,0,2,0"/>
+                                <Setter TargetName="Knob" Property="Fill" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ Smaller buttons ============ -->
+        <Style x:Key="SmallButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="13,8"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="FontSize" Value="12.5"/>
+        </Style>
+        <Style x:Key="PresetButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Background" Value="#FF2B2438"/>
+            <Setter Property="BorderBrush" Value="#FF4A3D63"/>
+        </Style>
+
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+            <Setter Property="Opacity" Value="0.8"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style x:Key="HzReadout" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#FFB6B4CC"/>
+            <Setter Property="Margin" Value="10,0,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="CardTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+        </Style>
+
+    </Window.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{StaticResource CardBrush}">
+        <StackPanel Margin="24,16,24,12">
+
+            <!-- ============ Header ============ -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                <Border Width="10" CornerRadius="5" Background="{StaticResource AccentBrush}" Margin="0,0,14,0"/>
+                <StackPanel>
+                    <TextBlock Text="Voice Changer" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                    <TextBlock Text="Preview a feminine voice · measure your pitch · compare before and after"
+                               FontSize="12.5" Foreground="{StaticResource TextMuted}" Margin="0,2,0,0"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- ============ Capture card ============ -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,8">
+                <StackPanel>
+                    <TextBlock Text="CAPTURE" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
+
+                    <WrapPanel>
+                        <Button x:Name="RecordButton" Content="⏺  Record" Style="{StaticResource SmallButton}"
+                                Background="{StaticResource RedBrush}" BorderBrush="Transparent"
+                                Foreground="White" Click="RecordButton_Click"/>
+                        <Button x:Name="PlayButton" Content="▶  Play with effects" Style="{StaticResource SmallButton}"
+                                Background="{StaticResource AccentBrush}" BorderBrush="Transparent"
+                                Foreground="White" Click="PlayButton_Click"/>
+                        <Button x:Name="PlayOriginalButton" Content="▷  Play original" Style="{StaticResource SmallButton}"
+                                Click="PlayOriginalButton_Click"
+                                ToolTip="Play the unprocessed recording, to compare with the effect"/>
+                        <Button x:Name="StopButton" Content="⏹  Stop" Style="{StaticResource SmallButton}" Click="StopButton_Click"/>
+                        <Button x:Name="OpenButton" Content="📂  Open WAV…" Style="{StaticResource SmallButton}" Click="OpenButton_Click"
+                                ToolTip="Load an existing recording (WAV / MP3) to test the effects on it"/>
+                        <Button x:Name="SaveButton" Content="💾  Save original" Style="{StaticResource SmallButton}" Click="SaveButton_Click"/>
+                        <Button x:Name="ExportButton" Content="⇪  Export with effects" Style="{StaticResource SmallButton}" Click="ExportButton_Click"
+                                ToolTip="Render the recording through the current settings and save it as a WAV file"/>
+                    </WrapPanel>
+
+                    <Grid Margin="0,8,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <CheckBox x:Name="MonitorToggle" Style="{StaticResource Switch}"
+                                  VerticalAlignment="Center"
+                                  Checked="MonitorToggle_Changed" Unchecked="MonitorToggle_Changed"/>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0">
+                            <TextBlock Text="Monitor — hear the effects on your voice live"
+                                       FontSize="13" Foreground="{StaticResource TextPrimary}"/>
+                            <TextBlock Text="Use headphones to avoid feedback. Your own voice reaches you through your skull too, so recordings sound more like how others hear you."
+                                       Style="{StaticResource Hint}" TextWrapping="Wrap" TextTrimming="None" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar x:Name="Meter" Height="6" Minimum="0" Maximum="1" Value="0"
+                                     Background="{StaticResource TrackBrush}"
+                                     Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock x:Name="MeterText" Grid.Column="1" Text="–" FontSize="11"
+                                   Foreground="{StaticResource TextMuted}" Margin="12,0,0,0"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- ============ Presets card ============ -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="VOICE PRESETS" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="BaselineText" Grid.Column="1" HorizontalAlignment="Right"
+                                   FontSize="11.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"
+                                   Text="Your pitch: not measured yet"/>
+                    </Grid>
+
+                    <WrapPanel>
+                        <Button Content="Natural" Style="{StaticResource PresetButton}" Tag="natural" Click="Preset_Click"
+                                ToolTip="All effects off"/>
+                        <Button Content="Androgynous" Style="{StaticResource PresetButton}" Tag="androgynous" Click="Preset_Click"
+                                ToolTip="≈165 Hz · resonance ×1.08 · a little breath"/>
+                        <Button Content="Feminine" Style="{StaticResource PresetButton}" Tag="feminine" Click="Preset_Click"
+                                ToolTip="≈200 Hz · resonance ×1.16 · light breath · livelier melody"/>
+                        <Button Content="Soft &amp; breathy" Style="{StaticResource PresetButton}" Tag="soft" Click="Preset_Click"
+                                ToolTip="≈195 Hz · resonance ×1.14 · breathy"/>
+                        <Button Content="Bright" Style="{StaticResource PresetButton}" Tag="bright" Click="Preset_Click"
+                                ToolTip="≈225 Hz · resonance ×1.22 · expressive melody"/>
+                    </WrapPanel>
+
+                    <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" TextTrimming="None" Margin="0,0,0,0"
+                               Text="Presets take the pitch shift from your measured speaking pitch, so each lands on its target in Hz. Record a few sentences (or monitor briefly) first so the app can measure you. Resonance usually matters as much as pitch for sounding feminine."/>
+                </StackPanel>
+            </Border>
+
+            <!-- ============ Effects card ============ -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                <StackPanel>
+                    <TextBlock Text="EFFECTS" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
+
+                    <!-- Pitch -->
+                    <Grid Margin="0,8,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Pitch" FontSize="14" VerticalAlignment="Center"/>
+                        <Slider x:Name="PitchSlider" Grid.Column="1" Style="{StaticResource ModernSlider}"
+                                Minimum="-12" Maximum="16" Value="0"
+                                TickFrequency="0.1" IsSnapToTickEnabled="True" SmallChange="0.1" LargeChange="1"
+                                ValueChanged="PitchSlider_ValueChanged"/>
+                        <TextBlock x:Name="PitchText" Grid.Column="2" Text="0.0 st" FontSize="14"
+                                   TextAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Margin="120,-6,70,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="how high the voice is  ·  ← →" Style="{StaticResource Hint}"/>
+                        <TextBlock x:Name="PitchHzText" Grid.Column="1" Text="85–255 Hz → 85–255 Hz"
+                                   Style="{StaticResource HzReadout}"/>
+                    </Grid>
+
+                    <!-- Resonance -->
+                    <Grid Margin="0,8,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Resonance" FontSize="14" VerticalAlignment="Center"/>
+                        <Slider x:Name="ResonanceSlider" Grid.Column="1" Style="{StaticResource ModernSlider}"
+                                Minimum="50" Maximum="180" Value="100"
+                                TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="5"
+                                ValueChanged="ResonanceSlider_ValueChanged"/>
+                        <TextBlock x:Name="ResonanceText" Grid.Column="2" Text="×1.00" FontSize="14"
+                                   TextAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Margin="120,-6,70,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="vocal-tract size  ·  feminine ≈ ×1.12–1.20" Style="{StaticResource Hint}"/>
+                        <TextBlock x:Name="ResonanceHzText" Grid.Column="1" Text="formants 300–3500 Hz → 300–3500 Hz"
+                                   Style="{StaticResource HzReadout}"/>
+                    </Grid>
+
+                    <!-- Breathiness -->
+                    <Grid Margin="0,8,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Breathiness" FontSize="14" VerticalAlignment="Center"/>
+                        <Slider x:Name="BreathSlider" Grid.Column="1" Style="{StaticResource ModernSlider}"
+                                Minimum="0" Maximum="100" Value="0"
+                                TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="10"
+                                ValueChanged="BreathSlider_ValueChanged"/>
+                        <TextBlock x:Name="BreathText" Grid.Column="2" Text="0%" FontSize="14"
+                                   TextAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Margin="120,-6,70,0">
+                        <TextBlock Text="clear  ·  airy  ·  breathy  —  softer upper harmonics plus a little air (20–40% is subtle)"
+                                   Style="{StaticResource Hint}"/>
+                    </Grid>
+
+                    <!-- Intonation -->
+                    <Grid Margin="0,8,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Intonation" FontSize="14" VerticalAlignment="Center"/>
+                        <Slider x:Name="IntonationSlider" Grid.Column="1" Style="{StaticResource ModernSlider}"
+                                Minimum="100" Maximum="180" Value="100"
+                                TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="5"
+                                ValueChanged="IntonationSlider_ValueChanged"/>
+                        <TextBlock x:Name="IntonationText" Grid.Column="2" Text="×1.00" FontSize="14"
+                                   TextAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Margin="120,-6,70,0">
+                        <TextBlock Text="melody range  ·  as spoken  ·  more expressive (widens your pitch movement)"
+                                   Style="{StaticResource Hint}"/>
+                    </Grid>
+
+                    <!-- Volume -->
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="🔊  Volume" FontSize="14" VerticalAlignment="Center"/>
+                        <Slider x:Name="VolumeSlider" Grid.Column="1" Style="{StaticResource ModernSlider}"
+                                Minimum="0" Maximum="100" Value="100"
+                                TickFrequency="5" SmallChange="1" LargeChange="10"
+                                ValueChanged="VolumeSlider_ValueChanged"/>
+                        <TextBlock x:Name="VolumeText" Grid.Column="2" Text="100%" FontSize="14"
+                                   TextAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- ============ Analysis card ============ -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="PITCH ANALYSIS" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Border Width="16" Height="3" CornerRadius="1.5" Background="#FF9B9BB1" VerticalAlignment="Center"/>
+                            <TextBlock Text="original" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="6,0,14,0"/>
+                            <Border Width="16" Height="3" CornerRadius="1.5" Background="#FFFF7EC0" VerticalAlignment="Center"/>
+                            <TextBlock Text="with effects" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <local:PitchGraph x:Name="Graph" Height="120"/>
+
+                    <TextBlock x:Name="LiveText" FontSize="12.5" FontWeight="SemiBold" Margin="0,8,0,0" TextWrapping="Wrap"
+                               Foreground="{StaticResource TextPrimary}" Visibility="Collapsed"/>
+                    <TextBlock x:Name="AnalysisInText" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"
+                               Foreground="{StaticResource TextPrimary}" Text=""/>
+                    <TextBlock x:Name="AnalysisOutText" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap"
+                               Foreground="#FFFFB3D9" Text=""/>
+                    <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" TextTrimming="None" Margin="0,6,0,0"
+                               Text="Bands are rough voice-training guides (≈145 Hz and ≈175 Hz). Resonance, melody and voice quality matter too, so trust your ears and A/B with “Play original”."/>
+                </StackPanel>
+            </Border>
+
+            <!-- ============ Status ============ -->
+            <TextBlock x:Name="StatusText" Text="Ready — click Record and read a few sentences to measure your voice."
+                       FontSize="12.5" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"
+                       Margin="2,10,0,0"/>
+
+        </StackPanel>
+    </ScrollViewer>
+</Window>

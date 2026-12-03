@@ -1,0 +1,9 @@
+# Build output and local tooling — never commit these: they contain absolute
+# paths with the developer's user name.
+bin/
+obj/
+publish/
+installer/
+.vs/
+*.user
+*.suo
